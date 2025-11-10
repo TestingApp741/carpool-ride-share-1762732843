@@ -1,0 +1,728 @@
+<header>
+  <title>Carpool App Smoke Test</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --primary-color: #2a9d8f;
+      --secondary-color: #264653;
+      --accent-color: #e76f51;
+      --background-color: #f4f4f9;
+      --text-color: #333;
+      --border-radius: 6px;
+      --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+        Oxygen, Ubuntu, Cantarell, "Open Sans", "Helvetica Neue", sans-serif;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      font-family: var(--font-family);
+      background-color: var(--background-color);
+      color: var(--text-color);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 1rem;
+    }
+    header {
+      width: 100%;
+      max-width: 600px;
+      text-align: center;
+      margin-bottom: 1rem;
+    }
+    header h1 {
+      margin: 0;
+      font-weight: 700;
+      color: var(--primary-color);
+      font-size: 1.8rem;
+    }
+    main {
+      width: 100%;
+      max-width: 600px;
+      background: white;
+      border-radius: var(--border-radius);
+      box-shadow: 0 2px 8px rgb(0 0 0 / 0.1);
+      padding: 1rem 1.5rem 2rem;
+    }
+    section {
+      margin-bottom: 1.5rem;
+    }
+    section:last-child {
+      margin-bottom: 0;
+    }
+    h2 {
+      font-size: 1.3rem;
+      margin-bottom: 0.5rem;
+      color: var(--secondary-color);
+      border-bottom: 2px solid var(--primary-color);
+      padding-bottom: 0.25rem;
+    }
+    label {
+      display: block;
+      margin-bottom: 0.25rem;
+      font-weight: 600;
+    }
+    input,
+    select,
+    button,
+    textarea {
+      width: 100%;
+      padding: 0.5rem;
+      font-size: 1rem;
+      border: 1px solid #ccc;
+      border-radius: var(--border-radius);
+      transition: border-color 0.3s ease;
+      font-family: inherit;
+    }
+    input:focus,
+    select:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--primary-color);
+      box-shadow: 0 0 5px var(--primary-color);
+    }
+    button {
+      background-color: var(--primary-color);
+      color: white;
+      border: none;
+      cursor: pointer;
+      font-weight: 700;
+      margin-top: 0.5rem;
+      user-select: none;
+      transition: background-color 0.3s ease;
+    }
+    button:disabled {
+      background-color: #a0cfc9;
+      cursor: not-allowed;
+    }
+    button:hover:not(:disabled),
+    button:focus:not(:disabled) {
+      background-color: var(--accent-color);
+      outline: none;
+    }
+    .status {
+      margin-top: 0.5rem;
+      font-size: 0.9rem;
+      min-height: 1.2em;
+    }
+    .status.success {
+      color: green;
+    }
+    .status.error {
+      color: red;
+    }
+    .log {
+      background: #eef2f7;
+      border: 1px solid #ccc;
+      border-radius: var(--border-radius);
+      padding: 0.5rem;
+      font-family: monospace;
+      font-size: 0.85rem;
+      max-height: 150px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      margin-top: 0.5rem;
+    }
+    nav {
+      margin-bottom: 1rem;
+      text-align: center;
+    }
+    nav button {
+      width: auto;
+      margin: 0 0.25rem;
+      padding: 0.4rem 1rem;
+      font-weight: 600;
+      border-radius: 4px;
+    }
+    nav button[aria-current="page"] {
+      background-color: var(--accent-color);
+      cursor: default;
+    }
+    .hidden {
+      display: none !important;
+    }
+    /* Responsive */
+    @media (max-width: 480px) {
+      body {
+        padding: 0.5rem;
+      }
+      main {
+        padding: 1rem;
+      }
+    }
+  </style>
+</header>
+<body>
+  <header>
+    <h1>Carpool App Smoke Test</h1>
+    <nav role="navigation" aria-label="Smoke test navigation">
+      <button type="button" id="nav-auth" aria-current="page">Authentication</button>
+      <button type="button" id="nav-ride">Ride Creation</button>
+      <button type="button" id="nav-booking">Booking</button>
+      <button type="button" id="nav-tracking">Tracking</button>
+      <button type="button" id="nav-communication">Messaging</button>
+      <button type="button" id="nav-ratings">Ratings</button>
+      <button type="button" id="nav-admin">Admin Panel</button>
+    </nav>
+  </header>
+  <main>
+    <!-- Authentication Section -->
+    <section id="section-auth" role="region" aria-labelledby="auth-title">
+      <h2 id="auth-title">User Authentication & Profiles</h2>
+      <form id="auth-form" novalidate>
+        <label for="auth-email">Email</label>
+        <input type="email" id="auth-email" name="email" autocomplete="email" required aria-required="true" />
+        <label for="auth-password">Password</label>
+        <input
+          type="password"
+          id="auth-password"
+          name="password"
+          autocomplete="current-password"
+          required
+          aria-required="true"
+          minlength="8"
+          placeholder="At least 8 characters"
+        />
+        <button type="submit" id="auth-submit">Login / Register</button>
+        <div id="auth-status" class="status" aria-live="polite"></div>
+      </form>
+    </section>
+
+    <!-- Ride Creation Section -->
+    <section id="section-ride" role="region" aria-labelledby="ride-title" class="hidden">
+      <h2 id="ride-title">Ride Creation & Search</h2>
+      <form id="ride-form" novalidate>
+        <label for="ride-origin">Origin</label>
+        <input type="text" id="ride-origin" name="origin" required aria-required="true" />
+        <label for="ride-destination">Destination</label>
+        <input type="text" id="ride-destination" name="destination" required aria-required="true" />
+        <label for="ride-date">Date</label>
+        <input type="date" id="ride-date" name="date" required aria-required="true" />
+        <label for="ride-time">Time</label>
+        <input type="time" id="ride-time" name="time" required aria-required="true" />
+        <label for="ride-seats">Available Seats</label>
+        <input type="number" id="ride-seats" name="seats" min="1" max="10" required aria-required="true" />
+        <label for="ride-price">Price (optional)</label>
+        <input type="number" id="ride-price" name="price" min="0" step="0.01" placeholder="0.00" />
+        <button type="submit" id="ride-submit">Create Ride</button>
+        <div id="ride-status" class="status" aria-live="polite"></div>
+      </form>
+      <hr />
+      <form id="ride-search-form" novalidate>
+        <label for="search-origin">Search Origin</label>
+        <input type="text" id="search-origin" name="searchOrigin" />
+        <label for="search-destination">Search Destination</label>
+        <input type="text" id="search-destination" name="searchDestination" />
+        <label for="search-date">Search Date</label>
+        <input type="date" id="search-date" name="searchDate" />
+        <button type="submit" id="search-submit">Search Rides</button>
+        <div id="search-status" class="status" aria-live="polite"></div>
+      </form>
+      <ul id="search-results" aria-live="polite" aria-relevant="additions" style="margin-top: 1rem; padding-left: 1rem;"></ul>
+    </section>
+
+    <!-- Booking Section -->
+    <section id="section-booking" role="region" aria-labelledby="booking-title" class="hidden">
+      <h2 id="booking-title">Booking & Matching</h2>
+      <form id="booking-form" novalidate>
+        <label for="booking-ride-id">Ride ID</label>
+        <input type="text" id="booking-ride-id" name="rideId" required aria-required="true" />
+        <label for="booking-seats">Seats Requested</label>
+        <input type="number" id="booking-seats" name="seatsRequested" min="1" max="10" required aria-required="true" />
+        <button type="submit" id="booking-submit">Request Booking</button>
+        <div id="booking-status" class="status" aria-live="polite"></div>
+      </form>
+      <div id="booking-requests" style="margin-top: 1rem;">
+        <h3>Pending Requests</h3>
+        <ul id="pending-requests" aria-live="polite" aria-relevant="additions"></ul>
+      </div>
+    </section>
+
+    <!-- Tracking Section -->
+    <section id="section-tracking" role="region" aria-labelledby="tracking-title" class="hidden">
+      <h2 id="tracking-title">Real-time Location & Tracking</h2>
+      <form id="tracking-form" novalidate>
+        <label for="tracking-ride-id">Ride ID</label>
+        <input type="text" id="tracking-ride-id" name="rideId" required aria-required="true" />
+        <button type="button" id="start-tracking">Start Tracking</button>
+        <button type="button" id="stop-tracking" disabled>Stop Tracking</button>
+        <div id="tracking-status" class="status" aria-live="polite"></div>
+      </form>
+      <div id="tracking-map" aria-label="Driver location map" style="margin-top: 1rem; height: 200px; background: #ddd; border-radius: var(--border-radius); display: flex; align-items: center; justify-content: center; color: #666; font-style: italic;">
+        Map placeholder
+      </div>
+    </section>
+
+    <!-- Communication Section -->
+    <section id="section-communication" role="region" aria-labelledby="communication-title" class="hidden">
+      <h2 id="communication-title">In-app Messaging</h2>
+      <form id="message-form" novalidate>
+        <label for="message-recipient">Recipient User ID</label>
+        <input type="text" id="message-recipient" name="recipient" required aria-required="true" />
+        <label for="message-text">Message</label>
+        <textarea id="message-text" name="message" rows="3" required aria-required="true"></textarea>
+        <button type="submit" id="message-send">Send Message</button>
+        <div id="message-status" class="status" aria-live="polite"></div>
+      </form>
+      <div id="message-log" class="log" aria-live="polite" aria-relevant="additions" role="log" aria-atomic="false"></div>
+    </section>
+
+    <!-- Ratings Section -->
+    <section id="section-ratings" role="region" aria-labelledby="ratings-title" class="hidden">
+      <h2 id="ratings-title">Ratings & Reviews</h2>
+      <form id="rating-form" novalidate>
+        <label for="rating-user-id">User ID to Rate</label>
+        <input type="text" id="rating-user-id" name="userId" required aria-required="true" />
+        <label for="rating-score">Rating (1 to 5)</label>
+        <select id="rating-score" name="score" required aria-required="true">
+          <option value="" disabled selected>Select rating</option>
+          <option value="1">1 - Very Poor</option>
+          <option value="2">2 - Poor</option>
+          <option value="3">3 - Fair</option>
+          <option value="4">4 - Good</option>
+          <option value="5">5 - Excellent</option>
+        </select>
+        <label for="rating-review">Review (optional)</label>
+        <textarea id="rating-review" name="review" rows="3" placeholder="Write your review here..."></textarea>
+        <button type="submit" id="rating-submit">Submit Rating</button>
+        <div id="rating-status" class="status" aria-live="polite"></div>
+      </form>
+    </section>
+
+    <!-- Admin Panel Section -->
+    <section id="section-admin" role="region" aria-labelledby="admin-title" class="hidden">
+      <h2 id="admin-title">Admin Panel</h2>
+      <button type="button" id="admin-refresh">Refresh Data</button>
+      <div id="admin-status" class="status" aria-live="polite"></div>
+      <div id="admin-data" style="margin-top: 1rem; max-height: 300px; overflow-y: auto; font-family: monospace; font-size: 0.85rem; background: #f9f9f9; border: 1px solid #ccc; border-radius: var(--border-radius); padding: 0.5rem;"></div>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      "use strict";
+
+      // Navigation buttons and sections
+      const navButtons = {
+        auth: document.getElementById("nav-auth"),
+        ride: document.getElementById("nav-ride"),
+        booking: document.getElementById("nav-booking"),
+        tracking: document.getElementById("nav-tracking"),
+        communication: document.getElementById("nav-communication"),
+        ratings: document.getElementById("nav-ratings"),
+        admin: document.getElementById("nav-admin"),
+      };
+
+      const sections = {
+        auth: document.getElementById("section-auth"),
+        ride: document.getElementById("section-ride"),
+        booking: document.getElementById("section-booking"),
+        tracking: document.getElementById("section-tracking"),
+        communication: document.getElementById("section-communication"),
+        ratings: document.getElementById("section-ratings"),
+        admin: document.getElementById("section-admin"),
+      };
+
+      // Utility to switch visible section
+      function showSection(key) {
+        Object.entries(sections).forEach(([k, section]) => {
+          if (k === key) {
+            section.classList.remove("hidden");
+            navButtons[k].setAttribute("aria-current", "page");
+            navButtons[k].disabled = true;
+            section.querySelector("form")?.querySelector("input,select,textarea,button")?.focus();
+          } else {
+            section.classList.add("hidden");
+            navButtons[k].removeAttribute("aria-current");
+            navButtons[k].disabled = false;
+          }
+        });
+      }
+
+      // Attach nav button listeners
+      Object.entries(navButtons).forEach(([key, btn]) => {
+        btn.addEventListener("click", () => showSection(key));
+      });
+
+      // Start on Authentication section
+      showSection("auth");
+
+      // Simulated backend delay helper
+      function delay(ms) {
+        return new Promise((resolve) => setTimeout(resolve, ms));
+      }
+
+      // Authentication form handling
+      const authForm = document.getElementById("auth-form");
+      const authStatus = document.getElementById("auth-status");
+
+      authForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        authStatus.textContent = "";
+        const email = authForm.email.value.trim();
+        const password = authForm.password.value;
+
+        if (!email || !password) {
+          authStatus.textContent = "Please fill in all required fields.";
+          authStatus.className = "status error";
+          return;
+        }
+        if (password.length < 8) {
+          authStatus.textContent = "Password must be at least 8 characters.";
+          authStatus.className = "status error";
+          return;
+        }
+
+        authStatus.textContent = "Processing...";
+        authStatus.className = "status";
+
+        try {
+          // Simulate server call
+          await delay(800);
+          // Fake success
+          authStatus.textContent = `Logged in as ${email}`;
+          authStatus.className = "status success";
+        } catch (err) {
+          authStatus.textContent = "Authentication failed. Please try again.";
+          authStatus.className = "status error";
+        }
+      });
+
+      // Ride creation and search handling
+      const rideForm = document.getElementById("ride-form");
+      const rideStatus = document.getElementById("ride-status");
+      const rideSearchForm = document.getElementById("ride-search-form");
+      const searchStatus = document.getElementById("search-status");
+      const searchResults = document.getElementById("search-results");
+
+      rideForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        rideStatus.textContent = "";
+        const origin = rideForm.origin.value.trim();
+        const destination = rideForm.destination.value.trim();
+        const date = rideForm.date.value;
+        const time = rideForm.time.value;
+        const seats = parseInt(rideForm.seats.value, 10);
+        const price = rideForm.price.value ? parseFloat(rideForm.price.value) : null;
+
+        if (!origin || !destination || !date || !time || !seats || seats < 1) {
+          rideStatus.textContent = "Please fill in all required fields correctly.";
+          rideStatus.className = "status error";
+          return;
+        }
+
+        rideStatus.textContent = "Creating ride offer...";
+        rideStatus.className = "status";
+
+        try {
+          await delay(800);
+          // Simulate ride creation success with generated ride ID
+          const rideId = "RIDE" + Math.floor(Math.random() * 90000 + 10000);
+          rideStatus.textContent = `Ride created successfully! Ride ID: ${rideId}`;
+          rideStatus.className = "status success";
+          rideForm.reset();
+        } catch {
+          rideStatus.textContent = "Failed to create ride. Please try again.";
+          rideStatus.className = "status error";
+        }
+      });
+
+      rideSearchForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        searchStatus.textContent = "";
+        searchResults.innerHTML = "";
+        const origin = rideSearchForm.searchOrigin.value.trim().toLowerCase();
+        const destination = rideSearchForm.searchDestination.value.trim().toLowerCase();
+        const date = rideSearchForm.searchDate.value;
+
+        searchStatus.textContent = "Searching rides...";
+        searchStatus.className = "status";
+
+        try {
+          await delay(700);
+          // Simulated ride data
+          const rides = [
+            {
+              id: "RIDE12345",
+              origin: "new york",
+              destination: "boston",
+              date: "2024-07-01",
+              time: "09:00",
+              seats: 3,
+              price: 15.0,
+            },
+            {
+              id: "RIDE67890",
+              origin: "new york",
+              destination: "washington",
+              date: "2024-07-01",
+              time: "14:00",
+              seats: 2,
+              price: 20.0,
+            },
+            {
+              id: "RIDE54321",
+              origin: "boston",
+              destination: "new york",
+              date: "2024-07-02",
+              time: "18:00",
+              seats: 4,
+              price: 18.5,
+            },
+          ];
+
+          // Filter rides based on search criteria
+          const filtered = rides.filter((ride) => {
+            return (
+              (!origin || ride.origin.includes(origin)) &&
+              (!destination || ride.destination.includes(destination)) &&
+              (!date || ride.date === date)
+            );
+          });
+
+          if (filtered.length === 0) {
+            searchStatus.textContent = "No rides found matching your criteria.";
+            searchStatus.className = "status";
+            return;
+          }
+
+          filtered.forEach((ride) => {
+            const li = document.createElement("li");
+            li.textContent = `ID: ${ride.id} | ${ride.origin} → ${ride.destination} | ${ride.date} ${ride.time} | Seats: ${ride.seats} | Price: $${ride.price.toFixed(
+              2
+            )}`;
+            searchResults.appendChild(li);
+          });
+          searchStatus.textContent = `${filtered.length} ride(s) found.`;
+          searchStatus.className = "status success";
+        } catch {
+          searchStatus.textContent = "Search failed. Please try again.";
+          searchStatus.className = "status error";
+        }
+      });
+
+      // Booking form handling
+      const bookingForm = document.getElementById("booking-form");
+      const bookingStatus = document.getElementById("booking-status");
+      const pendingRequests = document.getElementById("pending-requests");
+
+      // Store pending requests in-memory for smoke test
+      const bookingRequests = [];
+
+      bookingForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        bookingStatus.textContent = "";
+        const rideId = bookingForm.rideId.value.trim();
+        const seatsRequested = parseInt(bookingForm.seatsRequested.value, 10);
+
+        if (!rideId || !seatsRequested || seatsRequested < 1) {
+          bookingStatus.textContent = "Please fill in all required fields correctly.";
+          bookingStatus.className = "status error";
+          return;
+        }
+
+        bookingStatus.textContent = "Requesting booking...";
+        bookingStatus.className = "status";
+
+        try {
+          await delay(700);
+          // Simulate adding booking request
+          const requestId = "REQ" + Math.floor(Math.random() * 90000 + 10000);
+          const request = {
+            id: requestId,
+            rideId,
+            seatsRequested,
+            status: "Pending",
+          };
+          bookingRequests.push(request);
+          updatePendingRequests();
+          bookingStatus.textContent = `Booking request sent! Request ID: ${requestId}`;
+          bookingStatus.className = "status success";
+          bookingForm.reset();
+        } catch {
+          bookingStatus.textContent = "Booking request failed. Please try again.";
+          bookingStatus.className = "status error";
+        }
+      });
+
+      // Update pending requests list UI
+      function updatePendingRequests() {
+        pendingRequests.innerHTML = "";
+        if (bookingRequests.length === 0) {
+          const li = document.createElement("li");
+          li.textContent = "No pending requests.";
+          pendingRequests.appendChild(li);
+          return;
+        }
+        bookingRequests.forEach((req) => {
+          const li = document.createElement("li");
+          li.textContent = `Request ID: ${req.id} | Ride ID: ${req.rideId} | Seats: ${req.seatsRequested} | Status: ${req.status}`;
+          pendingRequests.appendChild(li);
+        });
+      }
+      updatePendingRequests();
+
+      // Tracking section handling
+      const trackingForm = document.getElementById("tracking-form");
+      const trackingStatus = document.getElementById("tracking-status");
+      const trackingMap = document.getElementById("tracking-map");
+      const startTrackingBtn = document.getElementById("start-tracking");
+      const stopTrackingBtn = document.getElementById("stop-tracking");
+
+      let trackingInterval = null;
+      let currentRideId = null;
+      let currentLocation = { lat: 40.7128, lng: -74.006 }; // Default NYC coords
+
+      function updateMapDisplay() {
+        trackingMap.textContent = `Driver location for Ride ${currentRideId}: Lat ${currentLocation.lat.toFixed(
+          4
+        )}, Lng ${currentLocation.lng.toFixed(4)}`;
+      }
+
+      startTrackingBtn.addEventListener("click", () => {
+        const rideId = trackingForm.rideId.value.trim();
+        if (!rideId) {
+          trackingStatus.textContent = "Please enter a Ride ID to start tracking.";
+          trackingStatus.className = "status error";
+          return;
+        }
+        currentRideId = rideId;
+        trackingStatus.textContent = "Tracking started.";
+        trackingStatus.className = "status success";
+        startTrackingBtn.disabled = true;
+        stopTrackingBtn.disabled = false;
+        trackingForm.rideId.disabled = true;
+
+        // Simulate location updates every 2 seconds
+        trackingInterval = setInterval(() => {
+          // Random walk simulation
+          currentLocation.lat += (Math.random() - 0.5) * 0.001;
+          currentLocation.lng += (Math.random() - 0.5) * 0.001;
+          updateMapDisplay();
+        }, 2000);
+
+        updateMapDisplay();
+      });
+
+      stopTrackingBtn.addEventListener("click", () => {
+        if (trackingInterval) {
+          clearInterval(trackingInterval);
+          trackingInterval = null;
+        }
+        trackingStatus.textContent = "Tracking stopped.";
+        trackingStatus.className = "status";
+        startTrackingBtn.disabled = false;
+        stopTrackingBtn.disabled = true;
+        trackingForm.rideId.disabled = false;
+        trackingMap.textContent = "Map placeholder";
+        currentRideId = null;
+      });
+
+      // Communication (Messaging) handling
+      const messageForm = document.getElementById("message-form");
+      const messageStatus = document.getElementById("message-status");
+      const messageLog = document.getElementById("message-log");
+
+      // In-memory message log for smoke test
+      const messages = [];
+
+      messageForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        messageStatus.textContent = "";
+        const recipient = messageForm.recipient.value.trim();
+        const messageText = messageForm.message.value.trim();
+
+        if (!recipient || !messageText) {
+          messageStatus.textContent = "Please fill in all required fields.";
+          messageStatus.className = "status error";
+          return;
+        }
+
+        messageStatus.textContent = "Sending message...";
+        messageStatus.className = "status";
+
+        try {
+          await delay(500);
+          const timestamp = new Date().toLocaleTimeString();
+          const messageEntry = `[${timestamp}] To ${recipient}: ${messageText}`;
+          messages.push(messageEntry);
+          updateMessageLog();
+          messageStatus.textContent = "Message sent.";
+          messageStatus.className = "status success";
+          messageForm.reset();
+        } catch {
+          messageStatus.textContent = "Failed to send message.";
+          messageStatus.className = "status error";
+        }
+      });
+
+      function updateMessageLog() {
+        messageLog.textContent = messages.join("\n");
+        messageLog.scrollTop = messageLog.scrollHeight;
+      }
+
+      // Ratings & Reviews handling
+      const ratingForm = document.getElementById("rating-form");
+      const ratingStatus = document.getElementById("rating-status");
+
+      ratingForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        ratingStatus.textContent = "";
+        const userId = ratingForm.userId.value.trim();
+        const score = ratingForm.score.value;
+        const review = ratingForm.review.value.trim();
+
+        if (!userId || !score) {
+          ratingStatus.textContent = "Please fill in all required fields.";
+          ratingStatus.className = "status error";
+          return;
+        }
+
+        ratingStatus.textContent = "Submitting rating...";
+        ratingStatus.className = "status";
+
+        try {
+          await delay(700);
+          ratingStatus.textContent = `Rating submitted for user ${userId}. Thank you!`;
+          ratingStatus.className = "status success";
+          ratingForm.reset();
+        } catch {
+          ratingStatus.textContent = "Failed to submit rating.";
+          ratingStatus.className = "status error";
+        }
+      });
+
+      // Admin Panel handling
+      const adminRefreshBtn = document.getElementById("admin-refresh");
+      const adminStatus = document.getElementById("admin-status");
+      const adminData = document.getElementById("admin-data");
+
+      adminRefreshBtn.addEventListener("click", async () => {
+        adminStatus.textContent = "Refreshing admin data...";
+        adminStatus.className = "status";
+
+        try {
+          await delay(1000);
+          // Simulated admin data snapshot
+          const dataSnapshot = {
+            usersCount: 123,
+            activeRides: 45,
+            pendingBookings: bookingRequests.length,
+            systemStatus: "All systems operational",
+            lastUpdated: new Date().toISOString(),
+          };
+          adminData.textContent = JSON.stringify(dataSnapshot, null, 2);
+          adminStatus.textContent = "Admin data refreshed.";
+          adminStatus.className = "status success";
+        } catch {
+          adminStatus.textContent = "Failed to refresh admin data.";
+          adminStatus.className = "status error";
+        }
+      });
+    })();
+  </script>
+</body>
